@@ -17,7 +17,7 @@ export default function LegalDocView({ doc }: { doc: Doc }) {
       <h1>{d.title}</h1>
       {d.draft && <p className="draft" role="note"><Marked text={DRAFT_BANNER[lang]} /></p>}
       <p className="msg">{L.updated}</p>
-      <nav className="tabs" aria-label="Legal"><Link href="/privacy" className={doc === 'privacy' ? 'on' : ''} aria-current={doc === 'privacy' ? 'page' : undefined}>{L.privacy}</Link><Link href="/terms" className={doc === 'terms' ? 'on' : ''} aria-current={doc === 'terms' ? 'page' : undefined}>{L.terms}</Link></nav>
+      <nav className="tabs" aria-label={`${L.privacy} / ${L.terms}`}><Link href="/privacy" className={doc === 'privacy' ? 'on' : ''} aria-current={doc === 'privacy' ? 'page' : undefined}>{L.privacy}</Link><Link href="/terms" className={doc === 'terms' ? 'on' : ''} aria-current={doc === 'terms' ? 'page' : undefined}>{L.terms}</Link></nav>
       {d.blocks.map((b, i) => (
         <section key={i}>
           <h2>{i + 1}. {b.h}</h2>

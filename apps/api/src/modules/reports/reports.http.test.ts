@@ -184,6 +184,23 @@ t('S6d: queue, cost and reviewer reports match independent counts; cost inputs; 
       if (hadRate === 0) { const r = await G(`/admin/reports/cost?month=${early}`); assert.deepEqual(r.body.tiers.t1.reviewerRate, { kesPerHour: 600, source: 'placeholder', fromMonth: null }); }
     });
 
+    await ctx.test('a flat fee per case replaces the hourly rate in the cost report, and applies to every decided case, approved or not', async () => {
+      // Entered for a far-future month so that the shared test database's other months keep their hourly figures (cost inputs are append-only and carry forward).
+      const future = '2031-03';
+      const post = (b: any) => h.call('POST', '/admin/cost-inputs', b, adm.accessToken);
+      const before = (await G(`/admin/reports/cost?month=${future}`)).body;
+      for (const tier of ['t1', 't2'] as const) assert.equal(before.tiers[tier].reviewerPay.basis, 'hourly_rate');
+      assert.equal((await post({ period: future, tier: 'all', kind: 'reviewer_fee_per_case', amountKes: 120, note: 'flat fee agreed with counsel' })).status, 201);
+      const r = await G(`/admin/reports/cost?month=${future}`);
+      for (const tier of ['t1', 't2'] as const) {
+        const got = r.body.tiers[tier];
+        assert.deepEqual(got.reviewerPay, { basis: 'flat_fee_per_case', feeKes: 120 });
+        assert.equal(got.reviewerCostKes, r2(got.decided * 120));
+      }
+      assert.ok(r.body.method.includes('flat fee per case'));
+      assert.equal((await G(`/admin/reports/cost?month=${month}`)).body.tiers.t1.reviewerPay.basis, 'hourly_rate', 'earlier months are unaffected');
+    });
+
     await ctx.test('reviewer report: per-account figures match, not ranked, no case contents', async () => {
       const r = await G(`/admin/reports/reviewers?month=${month}`);
       assert.equal(r.status, 200); assert.equal(r.body.notRanked, true);

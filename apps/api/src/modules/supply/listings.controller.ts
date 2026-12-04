@@ -39,6 +39,14 @@ export class ListingsController {
   @Post('orgs/:orgId/listings/:listingId/publish') @Roles(...WRITE)
   publish(@Req() req: any, @Param('orgId', uuid()) orgId: string, @Param('listingId', uuid()) id: string) { return this.svc.publish(orgId, id, req.user.id); }
 
+  @Post('orgs/:orgId/listings/confirm-many') @Roles(...WRITE)
+  confirmMany(@Req() req: any, @Param('orgId', uuid()) orgId: string, @Body() body: any) {
+    const ids = body?.ids;
+    const ok = Array.isArray(ids) && ids.length >= 1 && ids.length <= 200 && ids.every((x: unknown) => typeof x === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x));
+    if (!ok) throw new BadRequestException('Send 1 to 200 listing ids');
+    return this.svc.confirmMany(orgId, [...new Set<string>(ids)], req.user.id);
+  }
+
   @Post('orgs/:orgId/listings/:listingId/confirm') @Roles(...WRITE)
   confirm(@Req() req: any, @Param('orgId', uuid()) orgId: string, @Param('listingId', uuid()) id: string) { return this.svc.confirm(orgId, id, req.user.id); }
 

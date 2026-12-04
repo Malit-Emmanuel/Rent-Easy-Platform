@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '@/components/I18n';
 import EmptyState from '@/components/EmptyState';
 import { day, kes } from '@/components/HomeCard';
+import ContactPanel from '@/components/ContactPanel';
 import Loading from '@/components/Loading';
 
 const ROWS = ['rent', 'deposit', 'utilityDeposit', 'serviceCharge', 'agentFee'] as const;
@@ -36,7 +37,7 @@ export default function Home() {
       <p className="msg">{t('hm_costsNote')}</p>
       <p className="msg">{t('hm_confirmedOn')} {day(h.confirmedAt)}</p>
       {h.verifiedUntil && <p className="panel">{t('hm_checkedNote')} {day(h.verifiedUntil)}. <Link href="/verified">{t('hm_whatMeans')}</Link></p>}
-      <p className="panel msg">{t('hm_contactLater')}</p>
+      {h.contactOpen ? <ContactPanel listingId={h.id} /> : <p className="panel msg">{t('hm_contactLater')}</p>}
     </>
   );
 }

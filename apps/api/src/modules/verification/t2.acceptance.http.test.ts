@@ -416,7 +416,7 @@ t('S5f acceptance: 30 video cases, replay, location, expiry, T1 dependency, pin 
       const kept = (await h.pool.query(`SELECT count(*)::int n FROM verification.t2_evidence WHERE case_id = ANY($1) AND start_lat IS NOT NULL AND end_lat IS NOT NULL AND video_sha256 IS NOT NULL`, [oldIds])).rows[0].n;
       assert.equal(kept, 3, 'readings and fingerprint stay');
       const ev = (await h.pool.query(`SELECT metadata FROM governance.audit_events WHERE action='verification.t2_videos_purged' ORDER BY id DESC LIMIT 1`)).rows[0].metadata;
-      assert.deepEqual(Object.keys(ev).sort(), ['failed', 'retention', 'unsubmitted']);
+      assert.deepEqual(Object.keys(ev).sort(), ['failed', 'privacy', 'retention', 'unsubmitted']);
       const again = await retention.purge(); assert.equal(again.retention, 0);
       return `${out.retention} videos deleted (3 expected, all removed); 1 video at 89 days kept; readings, fingerprint, checklist and decision kept; a second run did nothing`;
     });

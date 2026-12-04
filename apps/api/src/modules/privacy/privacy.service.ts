@@ -43,6 +43,12 @@ export class PrivacyService {
                               FROM verification.t2_challenges ch JOIN supply.properties p ON p.id = ch.property_id LEFT JOIN verification.t2_evidence e ON e.challenge_id = ch.id
                              WHERE ch.requested_by=$1 ORDER BY ch.issued_at`),
       reviewWork: await q(`SELECT case_id AS "caseId", claimed_at AS "startedAt", ended_at AS "endedAt", end_reason AS "endedHow", handling_seconds AS "countedSeconds" FROM verification.review_sessions WHERE reviewer_id=$1 ORDER BY claimed_at`),
+      homeEnquiries: await q(`SELECT e.id, p.name AS "property", e.message, e.share_phone AS "sharedPhoneNumber", e.status, e.reply AS "managerReply", e.created_at AS "sentAt", e.replied_at AS "repliedAt"
+                                FROM supply.enquiries e JOIN supply.listings l ON l.id = e.listing_id JOIN supply.units u ON u.id = l.unit_id JOIN supply.properties p ON p.id = u.property_id
+                               WHERE e.user_id=$1 ORDER BY e.created_at`),
+      listingReports: await q(`SELECT r.id, p.name AS "property", r.reason, r.note, r.status, r.created_at AS "sentAt", r.decided_at AS "decidedAt"
+                                 FROM supply.listing_reports r JOIN supply.listings l ON l.id = r.listing_id JOIN supply.units u ON u.id = l.unit_id JOIN supply.properties p ON p.id = u.property_id
+                                WHERE r.reporter_id=$1 ORDER BY r.created_at`),
       activity: await q(`SELECT action, occurred_at AS "at" FROM governance.audit_events WHERE actor_id=$1 ORDER BY occurred_at DESC LIMIT 500`),
       requests: await this.mine(userId),
       policyAcceptances: await q(`SELECT doc, version, lang, accepted_at AS "acceptedAt" FROM governance.policy_acceptances WHERE user_id=$1 ORDER BY accepted_at`),

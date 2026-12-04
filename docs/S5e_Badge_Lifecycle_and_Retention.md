@@ -30,3 +30,6 @@ Migration `0015_t2_lifecycle.sql`; rules tests `db/tests/rules_s5e.sql` (20 chec
 
 ## Open decisions for the advocate
 1. Is 90 days right? 2. May the video fingerprint be kept longer? 3. When should a video be deleted if the manager never answers a "record again" request? 4. Retention end date for T1 documents.
+
+## Update, 25 Nov 2026 (S22): answered by the advocates' advisory
+The advisory of 21 Nov 2026 (CMC/ADV/ZH/01/2026) answers decisions 1, 2 and 4: 90 days for raw video is right; the video fingerprint and GPS readings may be kept 3 years; decisions and property documents 6 years. The video job now runs **hourly** and also deletes footage a reviewer flags for people or number plates (reason `t2_bystander_or_plate`), even while an appeal is open. Still open: decision 3 (a "record again" request that is never answered). See `docs/S22_Advisory_Alignment.md`.

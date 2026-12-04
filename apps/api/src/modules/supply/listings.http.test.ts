@@ -77,6 +77,24 @@ t('listings over HTTP: five-cost rule, one open listing per unit, confirm, let, 
       const d = (await create(u2)).body; assert.equal((await h.call('POST', L(`/${d.id}/confirm`), undefined, admin.accessToken)).status, 409);
     });
 
+    await ctx.test('confirm many: only this organisation\'s confirmable listings change; others are skipped; audited as bulk', async () => {
+      const lb = (await h.call('POST', `/orgs/${orgB.id}/properties`, { name: 'Beta Place', addressText: 'x' }, outsider.accessToken)).body;
+      await h.pool.query(`UPDATE supply.listings SET status='stale', last_confirmed_at = now() - interval '25 days' WHERE id=$1`, [l.id]);
+      const draft = (await create(u3)).body;
+      const none = '00000000-0000-4000-8000-000000000000';
+      const r = await h.call('POST', L('/confirm-many'), { ids: [l.id, draft.id, none, l.id] }, admin.accessToken);
+      assert.equal(r.status, 201); assert.deepEqual(r.body.confirmed, [l.id]); assert.deepEqual(r.body.skipped.sort(), [draft.id, none].sort());
+      const row = (await h.pool.query(`SELECT status FROM supply.listings WHERE id=$1`, [l.id])).rows[0]; assert.equal(row.status, 'published');
+      const a = await h.pool.query(`SELECT metadata FROM governance.audit_events WHERE action='listing.confirmed' AND subject_id=$1 ORDER BY id DESC LIMIT 1`, [l.id]);
+      assert.equal(a.rows[0].metadata.bulk, true);
+      assert.equal((await h.call('POST', L('/confirm-many'), { ids: [] }, admin.accessToken)).status, 400);
+      assert.equal((await h.call('POST', L('/confirm-many'), { ids: ['nope'] }, admin.accessToken)).status, 400);
+      assert.equal((await h.call('POST', `/orgs/${orgB.id}/listings/confirm-many`, { ids: [l.id] }, outsider.accessToken)).body.confirmed.length, 0, 'another organisation cannot touch it');
+      assert.equal((await h.call('POST', L('/confirm-many'), { ids: [l.id] }, tenant.accessToken)).status, 403);
+      await h.pool.query(`DELETE FROM supply.listings WHERE id=$1`, [draft.id]); // leave the rest of the file's counts as they were
+      void lb;
+    });
+
     await ctx.test('changing a cost on a live listing counts as confirming it', async () => {
       await h.pool.query(`UPDATE supply.listings SET last_confirmed_at = now() - interval '10 days' WHERE id=$1`, [l.id]);
       const r = await h.call('PUT', L(`/${l.id}/costs`), { rent: 47000 }, admin.accessToken);

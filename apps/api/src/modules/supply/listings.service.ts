@@ -134,6 +134,21 @@ export class ListingsService {
     return this.get(orgId, listingId);
   }
 
+  /**
+   * The manager ticks the listings they have just checked and confirms them together.
+   * Only listings of this organisation that can be confirmed (published or hidden-as-stale) are touched; anything else is reported as skipped.
+   * Each one is audited as a normal confirmation, marked bulk.
+   */
+  async confirmMany(orgId: string, ids: string[], actorId: string) {
+    const r = await this.pool.query(
+      `UPDATE supply.listings l SET status='published', last_confirmed_at=now(), updated_at=now()
+         FROM supply.units u JOIN supply.properties p ON p.id = u.property_id
+        WHERE l.unit_id = u.id AND p.org_id = $1 AND l.id = ANY($2::uuid[]) AND l.status = ANY($3::text[])
+        RETURNING l.id`, [orgId, ids, ALLOWED.confirm]);
+    for (const row of r.rows) await this.audit.record({ actorId, action: 'listing.confirmed', subjectType: 'listing', subjectId: row.id, metadata: { orgId, bulk: true } });
+    return { confirmed: r.rows.map((x: any) => x.id), skipped: ids.filter((i) => !r.rows.some((x: any) => x.id === i)) };
+  }
+
   async close(orgId: string, listingId: string, actorId: string, to: 'let' | 'withdrawn') {
     this.need(to === 'let' ? 'let' : 'withdraw', await this.state(orgId, listingId));
     await this.pool.query(`UPDATE supply.listings SET status=$2, updated_at=now() WHERE id=$1`, [listingId, to]);

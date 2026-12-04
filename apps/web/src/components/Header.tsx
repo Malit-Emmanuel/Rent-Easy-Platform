@@ -27,8 +27,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     { href: '/', label: t('home'), icon: '⌂', on: path === '/' },
     ...(orgId ? [{ href: `/orgs/${orgId}/properties`, label: t('properties'), icon: '▦', on: path.startsWith(`/orgs/${orgId}/properties`) && !path.endsWith('/import') },
                  { href: `/orgs/${orgId}/properties/import`, label: t('importNav'), icon: '↥', on: path.endsWith('/import') },
+                 { href: `/orgs/${orgId}/enquiries`, label: t('cn_navEnq'), icon: '✉', on: path.startsWith(`/orgs/${orgId}/enquiries`) },
                  { href: `/orgs/${orgId}`, label: t('members'), icon: '☺', on: path === `/orgs/${orgId}` }] : []),
     { href: '/verification', label: t('verification'), icon: '✓', on: path.startsWith('/verification') },
+    { href: '/enquiries', label: t('cn_viewMine'), icon: '✉', on: path === '/enquiries' },
     ...(reviewer ? [{ href: '/review', label: t('rvNav'), icon: '▤', on: path.startsWith('/review') }] : []),
     ...(reviewer ? [{ href: '/admin', label: t('admin'), icon: '◎', on: path.startsWith('/admin') }] : []),
     ...(oversight ? [{ href: '/oversight', label: t('ovNav'), icon: '◔', on: path.startsWith('/oversight') }] : []),
@@ -44,16 +46,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   if (isSite) {
     const L = SITE_LABELS[lang];
     return (
-      <div className="site">
+      <div className="site"><a className="skip" href="#main">{t('a11y_skip')}</a>
         <header className="sitebar"><Link href="/" className="brand"><Logo onDark /><Wordmark /></Link><span className="spacer" />{langPick}<Link className="btn small" href="/login">{t('signIn')}</Link></header>
-        <div className="sitemain">{children}</div>
+        <main id="main" tabIndex={-1} className="sitemain">{children}</main>
         <footer className="sitefoot"><span>Edupato Homes · {L.footer}</span><nav aria-label="Legal"><Link href="/verified">{L.verified}</Link><Link href="/privacy">{L.privacy}</Link><Link href="/terms">{L.terms}</Link></nav></footer>
       </div>
     );
   }
-  if (!signedIn) return <div className="plain"><div className="brand"><Logo size={56} /><Wordmark /></div>{children}<p style={{ textAlign: 'center' }}>{langPick}</p></div>;
+  if (!signedIn) return <div className="plain"><a className="skip" href="#main">{t('a11y_skip')}</a><div className="brand"><Logo size={56} /><Wordmark /></div><main id="main" tabIndex={-1}>{children}</main><p style={{ textAlign: 'center' }}>{langPick}</p></div>;
   return (
-    <div className="shell">
+    <div className="shell"><a className="skip" href="#main">{t('a11y_skip')}</a>
       <aside className="side">
         <div className="brand"><Logo onDark /><Wordmark /></div>
         <nav className="nav" aria-label="Main">
@@ -62,9 +64,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="foot">{langPick}<button className="link" onClick={signOut}>{t('signOut')}</button></div>
       </aside>
       <div className="content">
-        <div className="topbar"><span className="brand"><Logo onDark /><Wordmark /></span><span className="spacer" />{langPick}<button className="link" onClick={signOut}>{t('signOut')}</button></div>
+        <header className="topbar"><span className="brand"><Logo onDark /><Wordmark /></span><span className="spacer" />{langPick}<button className="link" onClick={signOut}>{t('signOut')}</button></header>
         <PolicyBanner />
-        <main>{children}</main>
+        <main id="main" tabIndex={-1}>{children}</main>
       </div>
     </div>
   );
