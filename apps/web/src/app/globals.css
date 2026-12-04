@@ -239,3 +239,4 @@ button.secondary { background:transparent; color:var(--fg); border:1px solid #cf
 .skip { position:absolute; left:-9999px; top:0; z-index:100; background:#fff; color:#111; padding:10px 16px; border-radius:0 0 8px 0; font-weight:600; }
 .skip:focus { left:0; outline:3px solid var(--brand); }
 main:focus { outline:none; }
+button.secondary:hover:not(:disabled) { background:#efece7; color:var(--fg); box-shadow:none; }
