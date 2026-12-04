@@ -7,7 +7,7 @@ import { MonthPicker, OversightTabs } from '@/components/OversightTabs';
 import { api } from '@/lib/client';
 import { currentMonth, fmtKes, fmtNum, parseAmount } from '@/lib/oversight';
 
-const KINDS = ['reviewer_rate_per_hour', 'identity_check_fees', 'field_visits', 'other'];
+const KINDS = ['reviewer_fee_per_case', 'reviewer_rate_per_hour', 'identity_check_fees', 'field_visits', 'other'];
 
 export default function OversightCost() {
   const { t } = useI18n();

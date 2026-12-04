@@ -23,7 +23,7 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
   readonly schedules = [
     { name: 'expire-verifications', everyMs: 10 * 60 * 1000 },
     { name: 'purge-auth-data', everyMs: 24 * 60 * 60 * 1000 },
-    { name: 'purge-t2-videos', everyMs: 24 * 60 * 60 * 1000 },
+    { name: 'purge-t2-videos', everyMs: 60 * 60 * 1000 },   // hourly: flagged footage must go within 24 hours of the decision
     { name: 'integrity-scan', everyMs: 24 * 60 * 60 * 1000 },
     { name: 'hide-stale-listings', everyMs: 60 * 60 * 1000 },
   ];

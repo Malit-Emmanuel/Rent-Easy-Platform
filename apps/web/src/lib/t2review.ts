@@ -5,7 +5,7 @@ export type T2Question = (typeof T2_QUESTIONS)[number];
 export type Answers = Partial<Record<T2Question, boolean>>;
 
 /** Reasons offered on a T2 case: the six video reasons, plus the two general ones. */
-export const T2_REASONS = ['t2_code_missing', 't2_location_mismatch', 't2_property_mismatch', 't2_unit_not_shown', 't2_video_unusable', 't2_suspected_replay', 'suspected_forgery', 'other'] as const;
+export const T2_REASONS = ['t2_code_missing', 't2_location_mismatch', 't2_property_mismatch', 't2_unit_not_shown', 't2_video_unusable', 't2_bystander_or_plate', 't2_suspected_replay', 'suspected_forgery', 'other'] as const;
 export const T1_REASONS = ['doc_unreadable', 'doc_owner_mismatch', 'doc_expired', 'authorisation_missing', 'property_mismatch', 'suspected_forgery', 'other'] as const;
 
 export const allAnswered = (a: Answers) => T2_QUESTIONS.every((q) => typeof a[q] === 'boolean');

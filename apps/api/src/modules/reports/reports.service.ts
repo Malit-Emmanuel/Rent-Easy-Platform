@@ -7,7 +7,7 @@ export { parseMonth };
 export const TARGET_KES = 500;
 export const PLACEHOLDER_RATE_KES = 600;
 const TIERS = ['t1', 't2'] as const;
-const KINDS = ['reviewer_rate_per_hour', 'identity_check_fees', 'field_visits', 'other'] as const;
+const KINDS = ['reviewer_rate_per_hour', 'reviewer_fee_per_case', 'identity_check_fees', 'field_visits', 'other'] as const;
 const TZ = 'Africa/Nairobi';
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 const round = (v: number | null, d = 1) => (v === null ? null : Math.round(v * 10 ** d) / 10 ** d);
@@ -92,7 +92,7 @@ export class ReportsService {
                                              FROM verification.cases c, m WHERE c.tier=$2 AND c.status IN ('approved','rejected') AND c.decided_at >= m.s AND c.decided_at < m.e`, p)).rows[0];
       const units = (await this.pool.query(`WITH m AS ${BOUNDS} SELECT count(u.id)::int n FROM supply.units u WHERE u.archived_at IS NULL AND u.property_id IN
                                               (SELECT c.property_id FROM verification.cases c, m WHERE c.tier=$2 AND c.status='approved' AND c.decided_at >= m.s AND c.decided_at < m.e)`, p)).rows[0];
-      const inputs = (await this.pool.query(`SELECT kind, tier AS input_tier, amount_kes FROM verification.cost_inputs_current WHERE period = ($1 || '-01')::date AND kind <> 'reviewer_rate_per_hour'`, [month])).rows;
+      const inputs = (await this.pool.query(`SELECT kind, tier AS input_tier, amount_kes FROM verification.cost_inputs_current WHERE period = ($1 || '-01')::date AND kind NOT IN ('reviewer_rate_per_hour','reviewer_fee_per_case')`, [month])).rows;
       per[tier] = { secs: Number(secs.secs), casesTimed: secs.cases_timed, decided: dec.decided, approved: dec.approved, untimed: dec.untimed, units: units.n, inputs };
     }
     const totalDecided = per.t1.decided + per.t2.decided;
@@ -100,7 +100,8 @@ export class ReportsService {
     for (const tier of TIERS) {
       const d = per[tier]; const r = await this.rateFor(month, tier);
       const hours = d.secs / 3600;
-      const reviewerCost = hours * r.rate;
+      const fee = await this.feeFor(month, tier);
+      const reviewerCost = fee !== null ? d.decided * fee : hours * r.rate;   // a flat fee per decided case wins over the hourly placeholder
       const direct = d.inputs.filter((i: any) => i.input_tier === tier).reduce((a: number, i: any) => a + Number(i.amount_kes), 0);
       const sharedTotal = per.t1.inputs.concat([]).filter((i: any) => i.input_tier === 'all').reduce((a: number, i: any) => a + Number(i.amount_kes), 0);   // 'all' inputs are the same rows for both tiers
       const shared = totalDecided ? sharedTotal * d.decided / totalDecided : 0;
@@ -111,6 +112,7 @@ export class ReportsService {
         handlingHours: round(hours, 2), casesTimed: d.casesTimed, decided: d.decided, approved: d.approved, verifiedUnits: d.units,
         decidedWithoutTimeRecord: d.untimed,
         reviewerRate: { kesPerHour: r.rate, source: r.source, fromMonth: r.period },
+        reviewerPay: fee !== null ? { basis: 'flat_fee_per_case', feeKes: fee } : { basis: 'hourly_rate', feeKes: null },
         reviewerCostKes: round(reviewerCost, 2), otherCostsKes: round(direct, 2), sharedCostsAllocatedKes: round(shared, 2), totalCostKes: round(total, 2),
         costPerDecidedCase: against(per_(d.decided)), costPerApprovedCase: against(per_(d.approved)), costPerVerifiedUnit: against(per_(d.units)),
       };
@@ -118,11 +120,19 @@ export class ReportsService {
     await this.logView(adminId, 'admin_report_cost', `month ${month}`);
     return {
       month, targetKes: TARGET_KES, tiers: outTiers,
-      method: 'Reviewer cost = recorded handling hours x the reviewer hourly rate. Costs typed in for "all tiers" are shared between tiers in proportion to cases decided. Rejected and returned cases are counted as cost.',
+      method: 'Reviewer cost = cases decided x the flat fee per case when one has been entered; otherwise recorded handling hours x the reviewer hourly rate. Costs typed in for "all tiers" are shared between tiers in proportion to cases decided. Rejected and returned cases are counted as cost.',
       excludes: ['developer time', 'hosting and software', 'management time', 'any cost nobody has typed in as a cost input'],
-      caveats: ['Handling time covers only work recorded since the time record began; decidedWithoutTimeRecord shows how many decided cases have none.', 'If the rate source is "placeholder", no real rate has been entered yet and the reviewer cost is illustrative.'],
+      caveats: ['Handling time covers only work recorded since the time record began; decidedWithoutTimeRecord shows how many decided cases have none.', 'If the rate source is "placeholder" and no flat fee is entered, no real pay figure exists yet and the reviewer cost is illustrative.'],
       notAPayBasis: 'These figures describe the process. They must not be used to pay or rank reviewers.',
     };
+  }
+
+  /** The flat fee per decided case (the advocates require pay per case, never per approval). Null if none was entered. */
+  private async feeFor(month: string, tier: string): Promise<number | null> {
+    const r = (await this.pool.query(
+      `SELECT amount_kes FROM verification.cost_inputs_current WHERE kind='reviewer_fee_per_case' AND tier IN ($2,'all') AND period <= ($1 || '-01')::date
+        ORDER BY period DESC, (tier = $2) DESC LIMIT 1`, [month, tier])).rows[0];
+    return r ? Number(r.amount_kes) : null;
   }
 
   /** Per-reviewer activity for a month. Not ranked, and no pay or score is derived from it. */

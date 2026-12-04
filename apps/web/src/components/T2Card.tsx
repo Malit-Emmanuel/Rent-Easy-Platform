@@ -138,7 +138,7 @@ export default function T2Card({ orgId, propertyId, canWrite }: { orgId: string;
   return (
     <section className="panel vcard" aria-labelledby="t2-h">
       <div className="row between"><h2 id="t2-h">{t('t2_title')}</h2><span className={`vstate ${tone}`}>{label}</span></div>
-      {s.badge && <p className="msg">{t('t2_verifiedUntil')} {new Date(s.badge.validUntil).toLocaleDateString()}</p>}
+      {s.badge && <><p className="msg">{t('t2_verifiedUntil')} {new Date(s.badge.validUntil).toLocaleDateString()}</p><p className="hint">{t('t2_badgeDisclaimer')}</p></>}
       {s.badge?.renewable && <p className="msg">{t('t2_renewHint')}</p>}
       {!s.badge && s.suspended && <p className="msg">{t('t2_suspendedNote')}</p>}
       {ended && (
@@ -169,7 +169,7 @@ export default function T2Card({ orgId, propertyId, canWrite }: { orgId: string;
       {phase === 'notice' && (
         <div>
           <h3>{t('t2_noticeTitle')}</h3>
-          <ul className="msg"><li>{t('t2_notice1')}</li><li>{t('t2_notice2')}</li><li>{t('t2_notice3')}</li><li>{t('t2_notice4')}</li></ul>
+          <ul className="msg"><li>{t('t2_notice1')}</li><li>{t('t2_notice2')}</li><li>{t('t2_notice3')}</li><li>{t('t2_notice4')}</li><li>{t('t2_notice5')}</li></ul>
           <label className="row"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} /> {t('t2_consent')}</label>
           <div className="row"><button disabled={!agree || busy} onClick={getCode}>{t('t2_continue')}</button><button type="button" className="secondary" onClick={reset}>{t('t2_cancel')}</button></div>
         </div>

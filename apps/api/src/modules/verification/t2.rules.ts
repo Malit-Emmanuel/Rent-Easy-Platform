@@ -123,8 +123,8 @@ export const t2Enabled = (env: NodeJS.ProcessEnv = process.env) => env.T2_ENABLE
 
 // ---- S5d: the reviewer's decision on a T2 case ------------------------------------------------------------------------
 
-/** Reasons a reviewer may give on a T2 case: the six video reasons, plus the two general ones that can apply to any case. */
-export const T2_REASON_CODES = ['t2_code_missing', 't2_location_mismatch', 't2_property_mismatch', 't2_unit_not_shown', 't2_video_unusable', 't2_suspected_replay', 'suspected_forgery', 'other'] as const;
+/** Reasons a reviewer may give on a T2 case: the seven video reasons (one of them, bystander_or_plate, makes the footage be deleted at once), plus the two general ones that can apply to any case. */
+export const T2_REASON_CODES = ['t2_code_missing', 't2_location_mismatch', 't2_property_mismatch', 't2_unit_not_shown', 't2_video_unusable', 't2_bystander_or_plate', 't2_suspected_replay', 'suspected_forgery', 'other'] as const;
 /** The six questions the reviewer answers yes or no on every T2 decision (same keys the database checks before an approval). */
 export const T2_CHECKLIST = ['code_heard', 'place_matches_address', 'units_shown', 'footage_continuous', 'location_close', 'matches_documents'] as const;
 export const T2_BADGE_MONTHS = 6;

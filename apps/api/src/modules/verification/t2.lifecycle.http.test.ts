@@ -156,7 +156,7 @@ t('T2 lifecycle over HTTP: expiry, renewal, T1 dependency, pin move, reviewer wi
       assert.deepEqual(after, before, 'the case, its decision and the checklist stay');
       assert.equal((await h.pool.query(`SELECT count(*)::int n FROM verification.t2_evidence WHERE case_id=$1 AND video_sha256 IS NOT NULL`, [old.caseId])).rows[0].n, 1, 'the fingerprint stays');
       const ev = (await h.pool.query(`SELECT metadata FROM governance.audit_events WHERE action='verification.t2_videos_purged' ORDER BY id DESC LIMIT 1`)).rows[0].metadata;
-      assert.deepEqual(Object.keys(ev).sort(), ['failed', 'retention', 'unsubmitted'], 'counts only');
+      assert.deepEqual(Object.keys(ev).sort(), ['failed', 'privacy', 'retention', 'unsubmitted'], 'counts only');
       const again = await retention.purge(); assert.equal(again.retention, 0, 'nothing left to do');
       // a reviewer who opens the old case sees that the video is gone, and cannot be given a link to it
       assert.equal((await h.call('POST', `/review/cases/${old.caseId}/video/link`, undefined, r1.accessToken)).status, 404);
@@ -177,10 +177,25 @@ t('T2 lifecycle over HTTP: expiry, renewal, T1 dependency, pin move, reviewer wi
       assert.equal(fake.objects.has(tk.path), false);
     });
 
+    await ctx.test('footage showing people or number plates is deleted by the next run, without waiting 90 days, and the decision stays', async () => {
+      const v = await build('Lifecycle Privacy', false);
+      const tk = await v.submit(); const caseId = await v.sendIt(tk);
+      assert.equal((await h.call('POST', `/review/cases/${caseId}/claim`, undefined, r1.accessToken)).status, 200);
+      const no = await h.call('POST', `/review/cases/${caseId}/decision`, { decision: 'reject', checklist: { ...YES, footage_continuous: false }, reasonCode: 't2_bystander_or_plate', note: 'A neighbour and a car plate are visible' }, r1.accessToken);
+      assert.equal(no.status, 200, JSON.stringify(no.body));
+      assert.ok(fake.objects.has(tk.path), 'still stored before the job runs');
+      const out = await retention.purge(); assert.ok(out.privacy >= 1 && out.failed === 0, JSON.stringify(out));
+      assert.equal((await h.pool.query(`SELECT status FROM supply.files WHERE id=$1`, [tk.fileId])).rows[0].status, 'deleted');
+      assert.equal(fake.objects.has(tk.path), false, 'the stored bytes are gone');
+      const c = (await h.pool.query(`SELECT status, reason_code FROM verification.cases WHERE id=$1`, [caseId])).rows[0];
+      assert.deepEqual(c, { status: 'rejected', reason_code: 't2_bystander_or_plate' });
+      assert.equal((await h.pool.query(`SELECT count(*)::int n FROM verification.t2_evidence WHERE case_id=$1 AND video_sha256 IS NOT NULL`, [caseId])).rows[0].n, 1, 'the fingerprint stays');
+    });
+
     await ctx.test('the job is registered and reachable through the cron endpoint only with the secret', async () => {
       const { JobsService } = await import('../jobs/jobs.service');
       const jobs = h.app.get(JobsService);
-      assert.ok(jobs.schedules.some((s) => s.name === 'purge-t2-videos' && s.everyMs === 24 * 3600 * 1000));
+      assert.ok(jobs.schedules.some((s) => s.name === 'purge-t2-videos' && s.everyMs === 3600 * 1000));
       assert.equal(typeof jobs.handlers['purge-t2-videos'], 'function');
       assert.equal((await h.call('GET', '/internal/cron/purge-t2-videos')).status, 401);
     });
