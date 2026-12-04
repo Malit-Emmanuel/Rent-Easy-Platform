@@ -3,8 +3,8 @@
 Trusted transaction infrastructure for housing in Kenya. Spine: Discover, Verify, View, Apply, Sign, Pay, Record.
 Source of truth: *Development Execution Plan v1.0* (28 Sep 2026). Scope guard: `docs/NOT_IN_V1.md`.
 
-## Status (November 2026): running on staging, test data only
-The API runs on Railway, the database on Supabase and the dashboard on Vercel. Slices S1 to S16 and S19 to S21 are built and tested. Public rental search (S21) is built but switched off (`PUBLIC_SEARCH_ENABLED`). No real tenant data, ID checks or property videos are processed yet (see "Before real data" below).
+## Status (December 2026): running on staging, test data only
+The API runs on Railway, the database on Supabase and the dashboard on Vercel. Slices S1 to S16 and S19 to S24 are built and tested. Public rental search (S21) and tenant enquiries and listing reports (S22b) are built but switched off (`PUBLIC_SEARCH_ENABLED`, `TENANT_CONTACT_ENABLED`). No real tenant data, ID checks or property videos are processed yet (see "Before real data" below).
 
 | Slice | What it delivers | Notes |
 |---|---|---|
@@ -25,8 +25,12 @@ The API runs on Railway, the database on Supabase and the dashboard on Vercel. S
 | S19 | Listings for managers: five costs, total to move in, publish and withdraw | [Note](docs/S19_Listings.md) |
 | S20 | Reminders at 14 days and hiding of stale listings at 21 days | [Note](docs/S20_Stale_Listings.md) |
 | S21 | Public rental search without sign-in | Built but switched off (`PUBLIC_SEARCH_ENABLED`). [Note](docs/S21_Public_Search.md) |
+| S22 | Alignment with the advocates' pre-launch advisory: bystander and number-plate video purge, retention schedule | [Note](docs/S22_Advisory_Alignment.md) |
+| S22b | Tenant enquiries to managers, and reporting wrong or fake listings (a person decides every report) | Built but switched off (`TENANT_CONTACT_ENABLED`). [Note](docs/S22b_Tenant_Contact_and_Reports.md) |
+| S23 | Accessibility and page-weight pass: landmarks, skip link, contrast | [Note](docs/S23_Accessibility_and_Weight.md) |
+| S24 | Confirm several listings at once | [Note](docs/S24_Bulk_Confirm_Listings.md) |
 
-Tests: 24 database migrations with SQL rule tests (`db/tests`), plus automated API and web tests across 68 test files. CI runs on every push (`.github/workflows/ci.yml`).
+Tests: 26 database migrations with SQL rule tests (`db/tests`), plus automated API and web tests across 73 test files. CI runs on every push (`.github/workflows/ci.yml`).
 
 ### Before real data
 Per [ADR-0005](docs/adr/0005-legal-gate.md), no payment, ID-check, data-processing or property agreement is signed until the company is registered and an advocate has reviewed the [data protection pack](docs/Advocate_Pack_Data_Protection.md). Real property videos stay off (`T2_ENABLED=false`) until legal clearance. Scope guard: [`docs/NOT_IN_V1.md`](docs/NOT_IN_V1.md).

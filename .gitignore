@@ -7,3 +7,6 @@ dist
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Upload bundles; their contents are already committed
+*_patch.zip
