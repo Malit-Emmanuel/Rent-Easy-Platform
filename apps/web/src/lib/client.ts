@@ -5,7 +5,7 @@ function refreshOnce(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T = any>(path: string, init: { method?: string; body?: unknown } = {}): Promise<{ status: number; data: T | null }> {
+export async function api<T = any>(path: string, init: { method?: string; body?: unknown; quiet?: boolean } = {}): Promise<{ status: number; data: T | null }> {
   const go = () => fetch('/api/proxy/' + path.replace(/^\//, ''), {
     method: init.method ?? 'GET', headers: { 'content-type': 'application/json' },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -13,7 +13,7 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
   let r = await go();
   if (r.status === 401) {
     if (await refreshOnce()) r = await go();
-    else { window.location.href = '/login'; }
+    else if (!init.quiet) { window.location.href = '/login'; }   // quiet: public pages only want to know whether someone is signed in
   }
   const text = await r.text();
   let data: T | null = null; try { data = text ? JSON.parse(text) : null; } catch { /* not JSON */ }

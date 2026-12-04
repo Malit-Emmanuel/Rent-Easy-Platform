@@ -1,6 +1,7 @@
 import { BadRequestException, Controller, Get, HttpException, Inject, NotFoundException, Param, ParseUUIDPipe, Query, Req } from '@nestjs/common';
 import { Public } from '../auth/auth.decorators';
 import { clientIp } from '../auth/client-ip';
+import { tenantContactOpen } from './contact.rules';
 import { parsePublicQuery, RateWindow } from './public.rules';
 import { PublicListingsService } from './public.service';
 
@@ -30,7 +31,7 @@ export class PublicListingsController {
   }
 
   @Public() @Get('listings/:id')
-  one(@Req() req: any, @Param('id', new ParseUUIDPipe()) id: string) { this.gate(req); return this.svc.one(id); }
+  async one(@Req() req: any, @Param('id', new ParseUUIDPipe()) id: string) { this.gate(req); return { ...(await this.svc.one(id)), contactOpen: tenantContactOpen() }; }
 
   @Public() @Get('areas')
   areas(@Req() req: any) { this.gate(req); return this.svc.areas(); }

@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { afterSignIn } from '@/lib/next-path';
 import { useI18n } from '@/components/I18n';
 import { LEGAL_LABELS } from '@/lib/legal';
 
@@ -44,7 +45,7 @@ export default function Login() {
     e.preventDefault(); setBusy(true); setError('');
     const r = await post('/api/auth/verify', { phone, code });
     setBusy(false);
-    if (r.status === 200) { router.replace('/'); router.refresh(); } else setError(r.status === 401 ? t('badCode') : r.status === 429 ? t('tooMany') : t('genericError'));
+    if (r.status === 200) { router.replace(afterSignIn()); router.refresh(); } else setError(r.status === 401 ? t('badCode') : r.status === 429 ? t('tooMany') : t('genericError'));
   }
   return (
     <div className="authcard">

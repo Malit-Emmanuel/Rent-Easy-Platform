@@ -127,6 +127,9 @@ button.danger { background:var(--err); color:#fff; } .msg { color:var(--muted); 
 .tabs a { padding:10px 16px; border-radius:var(--radius-sm) var(--radius-sm) 0 0; color:var(--muted); text-decoration:none; font-weight:500; white-space:nowrap; border-bottom:3px solid transparent; }
 .tabs a.on { color:var(--brand); font-weight:600; border-bottom-color:var(--brand); }
 .tabs a:hover { color:var(--fg); }
+.tabs button { padding:10px 16px; background:none; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:var(--radius-sm) var(--radius-sm) 0 0; font-weight:500; white-space:nowrap; min-height:0; box-shadow:none; }
+.tabs button.on { color:var(--brand); font-weight:600; border-bottom-color:var(--brand); }
+.tabs button:hover { color:var(--fg); background:none; }
 .stats.three { grid-template-columns:repeat(3,1fr); } .stats.three .stat { padding:12px 14px; } @media (max-width:520px) { .stats.three { gap:8px; } .stats.three .stat b { font-size:1.4rem; } .stats.three .stat span { font-size:.78rem; } }
 .t2code { font:700 3rem/1.1 var(--mono); letter-spacing:.2em; text-align:center; margin:.4rem 0; padding:.5rem; border-radius:12px; background:var(--raised); }
 .t2video { width:100%; max-height:60vh; border-radius:12px; background:#000; margin:.5rem 0; }
